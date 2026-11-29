@@ -6,6 +6,7 @@ function setup_prompt() {
   local arrow='>>'
 
   local prompt_user prompt_line prompt_host
+  local italic_on=$'\e[3m' italic_off=$'\e[23m'
   case "$UID" in
     0)
       prompt_user='%F{red}%n%f'
@@ -19,9 +20,9 @@ function setup_prompt() {
 
   if [[ -n "$SSH_CLIENT" || -n "$SSH2_CLIENT" ]]
   then
-    prompt_host='%F{red}%M%f'
+    prompt_host="%F{red}%{${italic_on}%}%M%{${italic_off}%}%f"
   else
-    prompt_host='%F{green}%m%f'
+    prompt_host="%F{green}%{${italic_on}%}%m%{${italic_off}%}%f"
   fi
 
   local user_host="[${prompt_user}@%F{cyan}${prompt_host}]"
