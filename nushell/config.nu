@@ -234,26 +234,9 @@ def host-is-reachable [host?: string] {
 }
 
 
-alias ga = git add
-alias gc = git commit -v
-alias gc! = git commit -v --amend
-alias gaa = git add --all
-alias gapa = git add --patch
-alias gapt = git apply --3way
-alias gau = git add --update
-alias gav = git add --verbose
-alias gco = git checkout
-alias gl = git pull
-alias glg = git log --stat
-alias gst = git status
-alias gp = git push
-alias gp! = gp --force
-alias gcb = git checkout -b
-alias grst = git reset
-alias grsth = git reset --hard
-
 alias kgpa = kubectl get pod -A
 
+overlay use ($nu.default-config-dir | path join 'git.nu')
 overlay use ($nu.default-config-dir | path join 'kubectl.nu')
 overlay use ($nu.default-config-dir | path join 'nomad.nu')
 overlay use ($nu.default-config-dir | path join 'aws-tools.nu')
