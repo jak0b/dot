@@ -233,9 +233,6 @@ def host-is-reachable [host?: string] {
   not (^ping -c1 $host | complete | get exit_code | into bool)
 }
 
-
-alias kgpa = kubectl get pod -A
-
 overlay use ($nu.default-config-dir | path join 'git.nu')
 overlay use ($nu.default-config-dir | path join 'kubectl.nu')
 overlay use ($nu.default-config-dir | path join 'nomad.nu')
