@@ -257,6 +257,7 @@ alias kgpa = kubectl get pod -A
 overlay use ($nu.default-config-dir | path join 'kubectl.nu')
 overlay use ($nu.default-config-dir | path join 'nomad.nu')
 overlay use ($nu.default-config-dir | path join 'aws-tools.nu')
+overlay use ($nu.default-config-dir | path join 'helm.nu')
 
 $env.PASSWORD_STORE_DIR = ($env.HOME | path join '.local/share/pass')
 $env.PASSWORD_STORE_EXTENSIONS_DIR = ($env.HOME | path join '.local/lib/pass')

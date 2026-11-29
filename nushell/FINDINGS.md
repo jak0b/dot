@@ -19,6 +19,3 @@
 
 - **[P2] Git shortcut coverage is much smaller in Nushell** — `config.nu:283–300`; `../zsh/tools/git.zsh:47–248`
   Nushell defines a small core set of Git aliases. Zsh also has extensive shortcuts for branches, diffs, logs, remotes, stash, rebase, tags, and other workflows, so those commands are unavailable when switching to Nushell.
-
-- **[P2] AWS and Helm integrations have no Nushell counterparts** — `../zsh/tools/{aws,helm}.zsh`
-  Zsh provides AWS profile/region selection and S3 helpers plus Helm aliases. The Nushell config has no equivalent integrations.
