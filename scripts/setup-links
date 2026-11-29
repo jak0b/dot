@@ -54,5 +54,6 @@ point "${CONF_DIR}/zsh/zshrc.zsh"       "$HOME/.zshrc"
 point "${DOT_DIR}/wezterm"              "${CONF_DIR}/wezterm"
 point "${DOT_DIR}/htop"                 "${CONF_DIR}/htop"
 point "${DOT_DIR}/nvim"                 "${CONF_DIR}/nvim"
+point "${DOT_DIR}/helix"                "${CONF_DIR}/helix"
 
 point "${DOT_DIR}/scripts/theme"        "${LOC_DIR}/theme"
