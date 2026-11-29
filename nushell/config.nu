@@ -238,14 +238,15 @@ $env.PROMPT_COMMAND = {||
 
   let path = do $color 'blue_bold' ($env.PWD | str replace $env.HOME '~')
 
-  let user_color = match (is-admin) {
-    true => 'red_italic',
-    false => 'cyan_italic',
-  }
+  let is_root = $env.USER == 'root'
+  let is_ssh = ($env.SSH_CLIENT? | is-not-empty) or ($env.SSH_CONNECTION? | is-not-empty) or ($env.SSH_TTY? | is-not-empty) or ($env.SSH2_CLIENT? | is-not-empty)
+
+  let user_color = if $is_root { 'red_italic' } else { 'cyan_italic' }
 
   let user = do $color $user_color $env.USER
 
-  let hostname = do $color 'green' (sys host).hostname
+  let hostname_color = if $is_ssh { 'red' } else { 'green' }
+  let hostname = do $color $hostname_color (sys host).hostname
 
   mut rc = do $color 'red1' ($env.LAST_EXIT_CODE | into string)
   if $env.LAST_EXIT_CODE == 0 { $rc = '' }
