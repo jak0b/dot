@@ -1,0 +1,11 @@
+[language-server.gopls]
+command = "gopls"
+config = { "ui.diagnostic.staticcheck" = true, "formatting.gofumpt" = true }
+
+[language-server.golangci-lint]
+command = "golangci-lint-langserver"
+
+[[language]]
+name = "go"
+language-servers = [ "gopls", "golangci-lint" ]
+auto-format = true
