@@ -1,7 +1,5 @@
 $env.config.show_banner = false
 
-$env.PATH ++= ['/usr/local/bin' '/opt/homebrew/bin']
-
 $env.VISUAL = 'hx'
 $env.EDITOR = 'hx'
 
@@ -13,24 +11,13 @@ $env.config.completions.case_sensitive = false
 alias la = ls -a
 alias ll = ls -l -a
 
-module darwin {
-  export def clamshell []: nothing -> bool {
-      ioreg -r -k AppleClamshellState -d AppleClamshellState -d 4
-      | lines
-      | where $it =~ AppleClamshellState
-      | first
-      | str contains 'Yes'
-  }
-
-  export def update []: nothing -> nothing {
-    try { brew update; brew upgrade }
-  }
-
-  export alias c = pbcopy
-  export alias p = pbpaste
-}
-
-overlay use darwin
+overlay use (if $nu.os-info.name == 'macos' {
+  ($nu.default-config-dir | path join 'darwin.nu')
+} else if $nu.os-info.name == 'linux' {
+  ($nu.default-config-dir | path join 'linux.nu')
+} else {
+  null
+})
 
 def pubip [
   --ipv6 (-6) # Get public IPv6
@@ -42,15 +29,6 @@ def pubip [
     '6'
   }
   curl -s $"https://api($type).ipify.org"
-}
-
-def locip [ifc?: string = en0, type?: string = ipv4]: nothing -> string {
-  sys net
-  | where name == $ifc
-  | first
-  | get ip
-  | where protocol == $type
-  | get address
 }
 
 $env.config.keybindings ++= [{
@@ -74,34 +52,6 @@ $env.config.keybindings ++= [{
 		cmd: "job unfreeze"
 	}
 }]
-
-def a [ app?: string ] {
-  let appPaths = [
-    $"($env.HOME)/Applications"
-    '/Applications/'
-    '/System/Applications/'
-    '/System/Cryptexes/App/System/Applications/'
-    '/System/Library/CoreServices/'
-    '/System/Library/CoreServices/Finder.app/Contents/Applications/'
-  ]
-
-  let appsWithPaths = ls ...$appPaths | where type == dir | get name
-  let apps = $appsWithPaths | each {|app| path parse | get stem} | uniq
-
-  let selectedApp = match $app {
-    null => ($apps | input list --fuzzy 'Select app to launch')
-    _ => {
-      let sel = $apps | find --ignore-case $app
-      print $sel
-
-      $sel
-    }
-  }
-
-  if ($selectedApp | is-not-empty) {
-    try { ^open -a $selectedApp }
-  }
-}
 
 def dns [--reverse (-x), ...args: string] {
   mut positional = []
@@ -220,14 +170,6 @@ alias AAAA = dns AAAA
 alias TXT = dns TXT
 alias CNAME = dns CNAME
 alias NS = dns NS
-
-def pv [ ...args:any] {
-  if $args == null {
-    ^qlmanage -p . o> /dev/null
-  } else {
-    ^qlmanage -p ...$args o> /dev/null
-  }
-}
 
 $env.PROMPT_COMMAND = {||
   let color = {|color, text| (ansi $color) + $text + (ansi reset)}
