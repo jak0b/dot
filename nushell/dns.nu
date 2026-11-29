@@ -1,4 +1,20 @@
-export def main [--reverse (-x), --no-color (-t), ...args: string] {
+export def main [
+  --reverse (-x)
+  --no-color (-t)
+  --colors: record = {
+    name: 'blue'
+    ttl: 'white_italic'
+    data: 'white'
+    TXT: 'yellow'
+    NS: 'red'
+    A: 'green'
+    AAAA: 'green'
+    CNAME: 'yellow'
+    MX: 'blue'
+    default: 'white'
+  }
+  ...args: string
+] {
   mut positional = []
   mut server_args = []
   for arg in $args {
@@ -42,29 +58,21 @@ export def main [--reverse (-x), --no-color (-t), ...args: string] {
     | where {|line| $line | is-not-empty }
     | parse --regex '^(?<name>\S+)\s+(?<ttl>\d+)\s+(?<class>\S+)\s+(?<type>\S+)\s+(?<data>.+)$'
     | each {|item|
-      let type_style = match ($item.type | str uppercase) {
-        'TXT' => 'yellow_bold'
-        'NS' => 'red_bold'
-        'A' => 'green_bold'
-        'AAAA' => 'green_bold'
-        'CNAME' => 'yellow_bold'
-        'MX' => 'blue_bold'
-        _ => 'white_bold'
-      }
+      let type_style = $colors | get --optional $item.type | default $colors.default
       let name = if not $no_color {
-        (ansi blue_bold) + $item.name + (ansi reset)
+        (ansi $colors.name) + $item.name + (ansi reset)
       } else {
         $item.name
       }
       let ttl = $item.ttl | into duration --unit sec | into string
-      let ttl = if not $no_color { (ansi white_italic) + $ttl + (ansi reset) } else { $ttl }
+      let ttl = if not $no_color { (ansi $colors.ttl) + $ttl + (ansi reset) } else { $ttl }
       let type = if not $no_color {
         (ansi $type_style) + $item.type + (ansi reset)
       } else {
         $item.type
       }
       let data = if not $no_color {
-        (ansi white_bold) + $item.data + (ansi reset)
+        (ansi $colors.data) + $item.data + (ansi reset)
       } else {
         $item.data
       }
