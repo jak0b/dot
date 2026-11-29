@@ -1,4 +1,4 @@
-export def main [--reverse (-x), ...args: string] {
+export def main [--reverse (-x), --no-color (-t), ...args: string] {
   mut positional = []
   mut server_args = []
   for arg in $args {
@@ -27,18 +27,8 @@ export def main [--reverse (-x), ...args: string] {
   }
   let lookup_args = if $reverse { ['-x' $domain] } else { [$query_type $domain] }
 
-  const colors = {
-    TXT: yellow
-    NS: red
-    A: green
-    AAAA: green
-    CNAME: yellow
-    MX: blue
-  }
-
-  let output = (^dig ...$lookup_args ...$server_args +noall +answer +authority +additional +comments +stats | complete)
+  let output = (^dig ...$lookup_args ...$server_args +noall +answer +authority +comments +stats | complete)
   let lines = $output.stdout | lines
-
   let answer_lines = $lines
     | skip until {|line| $line | str contains ';; ANSWER SECTION:' }
     | skip 1
@@ -47,68 +37,87 @@ export def main [--reverse (-x), ...args: string] {
     | skip until {|line| $line | str contains ';; AUTHORITY SECTION:' }
     | skip 1
     | take until {|line| $line | str starts-with ';;' }
-  let additional_lines = $lines
-    | skip until {|line| $line | str contains ';; ADDITIONAL SECTION:' }
-    | skip 1
-    | take until {|line| $line | str starts-with ';;' }
-
   let format_records = {|records|
     $records
     | where {|line| $line | is-not-empty }
     | parse --regex '^(?<name>\S+)\s+(?<ttl>\d+)\s+(?<class>\S+)\s+(?<type>\S+)\s+(?<data>.+)$'
     | each {|item|
-      let color = match ($item.type | str uppercase) {
-        'TXT' => $colors.TXT
-        'NS' => $colors.NS
-        'A' => $colors.A
-        'AAAA' => $colors.AAAA
-        'CNAME' => $colors.CNAME
-        _ => 'white'
+      let type_style = match ($item.type | str uppercase) {
+        'TXT' => 'yellow_bold'
+        'NS' => 'red_bold'
+        'A' => 'green_bold'
+        'AAAA' => 'green_bold'
+        'CNAME' => 'yellow_bold'
+        'MX' => 'blue_bold'
+        _ => 'white_bold'
+      }
+      let name = if not $no_color {
+        (ansi blue_bold) + $item.name + (ansi reset)
+      } else {
+        $item.name
+      }
+      let ttl = $item.ttl | into duration --unit sec | into string
+      let ttl = if not $no_color { (ansi white_italic) + $ttl + (ansi reset) } else { $ttl }
+      let type = if not $no_color {
+        (ansi $type_style) + $item.type + (ansi reset)
+      } else {
+        $item.type
+      }
+      let data = if not $no_color {
+        (ansi white_bold) + $item.data + (ansi reset)
+      } else {
+        $item.data
       }
       {
-        Name: ((ansi blue_bold) + $item.name + (ansi reset))
-        TTL: ((ansi white) + ($item.ttl | into duration --unit sec | into string) + (ansi reset))
-        Class: $item.class
-        Type: ((ansi $color) + $item.type + (ansi reset))
-        Data: ((ansi white) + $item.data + (ansi reset))
+        Type: $type
+        Name: $name
+        TTL: $ttl
+        Data: $data
       }
     }
   }
 
   let entries = do $format_records $answer_lines
   let authority = do $format_records $authority_lines
-  let additional = do $format_records $additional_lines
-
-  let server_lines = $lines | where {|line| $line | str starts-with ';; SERVER:' }
+  let server_lines = $lines
+    | where {|line| $line | str starts-with ';; SERVER:' }
   let server = if ($server_lines | is-empty) {
-    ';; SERVER: unavailable'
+    'unavailable'
   } else {
-    $server_lines | first
-  }
-  let query_time_lines = $lines | where {|line| $line | str starts-with ';; Query time:' }
-  let query_time = if ($query_time_lines | is-empty) {
-    ';; Query time: unavailable'
-  } else {
-    $query_time_lines | first
+    $server_lines | first | str replace ';; SERVER: ' ''
   }
 
-  let query_info = [
-    {Info: 'DNS server', Value: ($server | str replace ';; SERVER: ' '')}
-    {Info: 'Query time', Value: ($query_time | str replace ';; Query time: ' '')}
-  ]
+  mut rows = [{
+    Type: ''
+    Name: $server
+    TTL: ''
+    Data: ''
+    Section: 'DNS server'
+  }]
+  if ($entries | is-not-empty) {
+    $rows ++= [{Type: '', Name: '', TTL: '', Data: '', Section: ''}]
+    $rows ++= ($entries | each {|record|
+      $record | insert Section 'Answer' | select Type Name TTL Data Section
+    })
+  } else {
+    $rows ++= [{Type: '', Name: '', TTL: '', Data: '', Section: ''}]
+    $rows ++= [{
+      Type: ''
+      Name: 'No records found.'
+      TTL: ''
+      Data: ''
+      Section: 'Answer'
+    }]
+  }
 
-  mut sections = [
-    {Section: 'DNS server and query time', Records: $query_info}
-    {Section: 'Answer section', Records: $entries}
-  ]
   if ($authority | is-not-empty) {
-    $sections ++= [{Section: 'Authority section', Records: $authority}]
-  }
-  if ($additional | is-not-empty) {
-    $sections ++= [{Section: 'Additional section', Records: $additional}]
+    $rows ++= [{Type: '', Name: '', TTL: '', Data: '', Section: ''}]
+    $rows ++= ($authority | each {|record|
+      $record | insert Section 'Authority' | select Type Name TTL Data Section
+    })
   }
 
-  print ($sections | table --expand --width 240)
+  $rows
 }
 
 export alias A = main A
