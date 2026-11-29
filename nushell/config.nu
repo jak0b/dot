@@ -23,6 +23,10 @@ def pubip [
   --ipv6 (-6) # Get public IPv6
   --ipv4 (-4) # Get public IPv4
 ] {
+  if $ipv4 and $ipv6 {
+    error make {msg: 'choose either --ipv4 or --ipv6'}
+  }
+
   let type = if $ipv4 {
     '4'
   } else {
