@@ -1,4 +1,4 @@
-export def dns [--reverse (-x), ...args: string] {
+export def main [--reverse (-x), ...args: string] {
   mut positional = []
   mut server_args = []
   for arg in $args {
@@ -111,9 +111,9 @@ export def dns [--reverse (-x), ...args: string] {
   print ($sections | table --expand --width 240)
 }
 
-export alias A = dns A
-export alias AAAA = dns AAAA
-export alias TXT = dns TXT
-export alias CNAME = dns CNAME
-export alias NS = dns NS
-export alias MX = dns MX
+export alias A = main A
+export alias AAAA = main AAAA
+export alias TXT = main TXT
+export alias CNAME = main CNAME
+export alias NS = main NS
+export alias MX = main MX
