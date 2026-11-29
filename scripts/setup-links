@@ -24,13 +24,32 @@ function point() {
       unlink "$link" && ln -s "$dst" "$link"
       printf 'created link "%s" -> "%s"\n' "$link" "$dst" 2>&1
     fi
+  elif [[ -d $link ]]
+  then
+    local backup="${link}.backup"
+    local suffix=1
+    while [[ -e $backup || -L $backup ]]
+    do
+      backup="${link}.backup.${suffix}"
+      ((suffix++))
+    done
+    if mv "$link" "$backup"
+    then
+      printf 'moved existing directory "%s" to "%s"\n' "$link" "$backup" 2>&1
+      ln -s "$dst" "$link" || return 1
+      printf 'created link "%s" -> "%s"\n' "$link" "$dst" 2>&1
+    else
+      printf 'could not move existing directory "%s"\n' "$link" 2>&1
+      return 1
+    fi
   else
-    ln -s "$dst" "$link"
+    ln -s "$dst" "$link" || return 1
     printf 'created link "%s" -> "%s"\n' "$link" "$dst" 2>&1
   fi
 }
 
 point "${DOT_DIR}/zsh"                  "${CONF_DIR}/zsh"
+point "${DOT_DIR}/nushell"              "${CONF_DIR}/nushell"
 point "${CONF_DIR}/zsh/zshrc.zsh"       "$HOME/.zshrc"
 point "${DOT_DIR}/wezterm"              "${CONF_DIR}/wezterm"
 point "${DOT_DIR}/htop"                 "${CONF_DIR}/htop"
