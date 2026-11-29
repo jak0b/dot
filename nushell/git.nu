@@ -1,0 +1,17 @@
+export alias ga = git add
+export alias gc = git commit -v
+export alias gc! = git commit -v --amend
+export alias gaa = git add --all
+export alias gapa = git add --patch
+export alias gapt = git apply --3way
+export alias gau = git add --update
+export alias gav = git add --verbose
+export alias gco = git checkout
+export alias gl = git pull
+export alias glg = git log --stat
+export alias gst = git status
+export alias gp = git push
+export alias gp! = gp --force
+export alias gcb = git checkout -b
+export alias grst = git reset
+export alias grsth = git reset --hard
