@@ -43,7 +43,7 @@ export alias kdels = k delete svc
 # Service account management.
 export alias kgsc = k get serviceaccount
 export alias kgsca = k get serviceaccount --all-namespaces
-export alias kgscw = kgs --watch
+export alias kgscw = kgsc --watch
 export alias kesc = k edit serviceaccount
 export alias kdsc = k describe serviceaccount
 export alias kdelsc = k delete serviceaccount
@@ -197,8 +197,11 @@ export def kn [namespace?: string] {
   }
 }
 
-export def kcc [] { ^kubectl config get-contexts | ^awk '/\\*/{print $2; exit}' | str trim }
-export def knc [] { ^kubectl config get-contexts | ^awk '/\\*/{print $5; exit}' | str trim }
+export def kcc [] { ^kubectl config current-context | str trim }
+export def knc [] {
+  let namespace = (^kubectl config view --minify --output 'jsonpath={..namespace}' | str trim)
+  if ($namespace | is-empty) { 'default' } else { $namespace }
+}
 
 export alias kg = k get
 export alias kd = k describe
