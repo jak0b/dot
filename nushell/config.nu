@@ -267,7 +267,13 @@ $env.PROMPT_COMMAND = {||
 
   try {
     let git_ref = ^git symbolic-ref --short HEAD | ignore --stderr
-    let with_chars = '{' + $git_ref + '}'
+    let upstream_result = ^git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' | complete
+    let upstream = if $upstream_result.exit_code == 0 {
+      ' -> ' + ($upstream_result.stdout | str trim)
+    } else {
+      ''
+    }
+    let with_chars = '{' + $git_ref + $upstream + '}'
     $git = do $color 'yellow' $with_chars
   }
 
