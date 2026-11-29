@@ -300,10 +300,9 @@ alias grsth = git reset --hard
 
 alias kgpa = kubectl get pod -A
 
-# this leads to a problem with autocomplete
-# if (which kubectl | is-not-empty) {
-#     overlay use `~/Library/Application Support/nushell/kubectl.nu`
-# }
+if (which kubectl | is-not-empty) {
+  overlay use `~/Library/Application Support/nushell/kubectl.nu`
+}
 
 $env.PASSWORD_STORE_DIR = ($env.HOME | path join '.local/share/pass')
 $env.PASSWORD_STORE_EXTENSIONS_DIR = ($env.HOME | path join '.local/lib/pass')
