@@ -9,3 +9,19 @@ command = "golangci-lint-langserver"
 name = "go"
 language-servers = [ "gopls", "golangci-lint" ]
 auto-format = true
+
+[[language]]
+name = "hcl"
+language-id = "terraform"
+language-servers = ["terraform-ls"]
+auto-format = true
+
+[[language]]
+name = "tfvars"
+language-id = "terraform-vars"
+language-servers = ["terraform-ls"]
+auto-format = true
+
+[language-server.terraform-ls]
+command = "terraform-ls"
+args = ["serve"]
