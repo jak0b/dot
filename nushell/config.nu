@@ -70,14 +70,14 @@ def host-is-reachable [host?: string] {
   not (^ping -c1 $host | complete | get exit_code | into bool)
 }
 
-overlay use ($nu.default-config-dir | path join 'dns.nu')
-overlay use ($nu.default-config-dir | path join 'git.nu')
-overlay use ($nu.default-config-dir | path join 'kubectl.nu')
-overlay use ($nu.default-config-dir | path join 'nomad.nu')
-overlay use ($nu.default-config-dir | path join 'aws-tools.nu')
-overlay use ($nu.default-config-dir | path join 'helm.nu')
-overlay use ($nu.default-config-dir | path join 'pass.nu')
-overlay use ($nu.default-config-dir | path join 'go.nu')
+overlay use ($nu.default-config-dir | path join 'tools' 'dns.nu')
+overlay use ($nu.default-config-dir | path join 'tools' 'git.nu')
+overlay use ($nu.default-config-dir | path join 'tools' 'kubectl.nu')
+overlay use ($nu.default-config-dir | path join 'tools' 'nomad.nu')
+overlay use ($nu.default-config-dir | path join 'tools' 'aws.nu') as aws-tools
+overlay use ($nu.default-config-dir | path join 'tools' 'helm.nu')
+overlay use ($nu.default-config-dir | path join 'tools' 'pass.nu')
+overlay use ($nu.default-config-dir | path join 'tools' 'go.nu')
 
 # disable automatic parsing of .md files when used with `open`
 hide 'from md'
