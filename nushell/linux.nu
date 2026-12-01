@@ -91,6 +91,5 @@ export def hrdwid [] {
 
 export alias c = wl-copy
 export alias p = wl-paste
-export alias hx = helix
 
 export use ./linux/systemd.nu *
