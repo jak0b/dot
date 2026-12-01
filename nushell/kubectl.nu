@@ -187,7 +187,6 @@ export def kc [context?: string] {
 export def kn [namespace?: string] {
   let selected = if ($namespace | is-empty) {
     let current = (knc)
-    let now = (date now)
     let namespaces = (^kubectl get namespaces -o json
       | from json
       | get items
@@ -195,7 +194,7 @@ export def kn [namespace?: string] {
         {
           name: $item.metadata.name,
           status: $item.status.phase,
-          age: ($now - ($item.metadata.creationTimestamp | into datetime) | format duration day)
+          age: ($item.metadata.creationTimestamp | into datetime | date humanize)
         }
       })
     let current_namespace = ($namespaces | where {|item| $item.name == $current})
