@@ -20,30 +20,22 @@ $env.PROMPT_COMMAND = {||
   mut rc = do $color 'red1' ($env.LAST_EXIT_CODE | into string)
   if $env.LAST_EXIT_CODE == 0 { $rc = '' }
 
-
-  # if ('.git' | path type ) == dir {
-  #   try {
-  #     let head = open .git/HEAD
-  #     try {
-  #       let branch = $head | split row / | get 2
-  #     } catch {
-  #       let ref = 
-  #     }
-  #   }
-  # }
-
   mut git = ''
 
   try {
-    let git_ref = ^git symbolic-ref --short HEAD | ignore --stderr
-    let upstream_result = ^git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' | complete
-    let upstream = if $upstream_result.exit_code == 0 {
-      ' -> ' + ($upstream_result.stdout | str trim)
-    } else {
-      ''
+    let branch_result = ^git branch --show-current | complete
+    let git_ref = $branch_result.stdout | str trim
+
+    if $branch_result.exit_code == 0 and $git_ref != '' {
+      let upstream_result = ^git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' | complete
+      let upstream = if $upstream_result.exit_code == 0 {
+        ' -> ' + ($upstream_result.stdout | str trim)
+      } else {
+        ''
+      }
+      let with_chars = '{' + $git_ref + $upstream + '}'
+      $git = do $color 'yellow' $with_chars
     }
-    let with_chars = '{' + $git_ref + $upstream + '}'
-    $git = do $color 'yellow' $with_chars
   }
 
   $"($l)($user)($at)($hostname)($r) ($path) ($git) ($rc)\n"
