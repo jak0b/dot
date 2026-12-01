@@ -10,7 +10,6 @@ $env.config.completions.case_sensitive = false
 
 alias la = ls -a
 alias ll = ls -l -a
-alias hx = helix
 alias sshconf = hx ~/.ssh/config
 alias hxconf = hx ~/.config/helix
 alias oc = opencode
