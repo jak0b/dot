@@ -177,7 +177,7 @@ export def kc [context?: string] {
     let contexts = ($contexts | each {|item|
       {
         name: $item,
-        current: (if $item == $current { "current" } else { "" })
+        current: (if $item == $current { true } else { null })
       }
     })
     let selected_context = ($contexts | input list --fuzzy "Select K8s context")
@@ -203,7 +203,7 @@ export def kn [namespace?: string] {
           name: $item.metadata.name,
           status: $item.status.phase,
           age: ($item.metadata.creationTimestamp | into datetime | date humanize),
-          current: (if $item.metadata.name == $current { "current" } else { "" })
+          current: (if $item.metadata.name == $current { true } else { null })
         }
       })
     let current_namespace = ($namespaces | where {|item| $item.name == $current})
