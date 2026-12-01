@@ -174,10 +174,18 @@ export def kc [context?: string] {
     let contexts = if ($current in $contexts) {
       [$current] | append ($contexts | where {|item| $item != $current})
     } else { $contexts }
-    $contexts
-      | input list --fuzzy --display {|item|
-        if $item == $current { $"($item)  [current]" } else { $item }
-      } "Select K8s context"
+    let contexts = ($contexts | each {|item|
+      {
+        name: $item,
+        current: (if $item == $current { "current" } else { "" })
+      }
+    })
+    let selected_context = ($contexts | input list --fuzzy "Select K8s context")
+    if ($selected_context | is-empty) {
+      null
+    } else {
+      $selected_context.name
+    }
   } else { $context }
   if not ($selected | is-empty) {
     ^kubectl config set current-context $selected | ignore
@@ -194,7 +202,8 @@ export def kn [namespace?: string] {
         {
           name: $item.metadata.name,
           status: $item.status.phase,
-          age: ($item.metadata.creationTimestamp | into datetime | date humanize)
+          age: ($item.metadata.creationTimestamp | into datetime | date humanize),
+          current: (if $item.metadata.name == $current { "current" } else { "" })
         }
       })
     let current_namespace = ($namespaces | where {|item| $item.name == $current})
@@ -203,11 +212,7 @@ export def kn [namespace?: string] {
     } else {
       $current_namespace | append ($namespaces | where {|item| $item.name != $current})
     }
-    let selected_namespace = ($namespaces
-      | input list --fuzzy --display {|item|
-        let details = $"($item.name)  ($item.status)  ($item.age)"
-        if $item.name == $current { $"($details)  [current]" } else { $details }
-      } "Select K8s namespace")
+    let selected_namespace = ($namespaces | input list --fuzzy "Select K8s namespace")
     if ($selected_namespace | is-empty) {
       null
     } else {
