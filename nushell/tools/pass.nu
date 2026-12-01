@@ -16,3 +16,23 @@ export def "pass find" [] {
   | str replace -r $"($env.PASSWORD_STORE_DIR)/\(.+\).gpg" '$1'
   | input list --fuzzy
 }
+
+export def "pick chars" [] {
+  let characters = ($in | lines | first | split chars)
+  let positions = (
+    $characters
+    | enumerate
+    | each {|entry| $entry.index + 1}
+    | input list --multi "Select character positions"
+  )
+
+  let row = (
+    $positions
+    | reduce --fold {} {|position, row|
+      $row
+      | insert ($position | into string) ($characters | get ($position - 1))
+    }
+  )
+
+  [$row]
+}
