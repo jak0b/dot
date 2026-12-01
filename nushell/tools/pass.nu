@@ -5,3 +5,7 @@ export-env {
 }
 
 export alias pass-fetch = ^git clone git@github.com:jak0b/pass.git $env.PASSWORD_STORE_DIR
+
+export def "pass fetch" [] {
+  pass-fetch
+}
