@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "shell": "/opt/homebrew/bin/nu",
+  },
+  "mcp": {
+    "nushell": {
+      "type": "local",
+      "command": ["nu", "--mcp"],
+      "enabled": false
+    },
+    "servers": {
+      "kubernetes": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "kubernetes-mcp-server@latest"
+        ],
+        "enabled": false
+      }
+    }
+  }
+}
