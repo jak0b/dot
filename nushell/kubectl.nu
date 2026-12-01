@@ -170,8 +170,11 @@ export alias kdelj = k delete job
 export def kc [context?: string] {
   let selected = if ($context | is-empty) {
     let current = (kcc)
-    ^kubectl config get-contexts -o name
-      | lines
+    let contexts = (^kubectl config get-contexts -o name | lines)
+    let contexts = if ($current in $contexts) {
+      [$current] | append ($contexts | where {|item| $item != $current})
+    } else { $contexts }
+    $contexts
       | input list --fuzzy --display {|item|
         if $item == $current { $"($item)  [current]" } else { $item }
       } "Select K8s context"
@@ -185,7 +188,7 @@ export def kn [namespace?: string] {
   let selected = if ($namespace | is-empty) {
     let current = (knc)
     let now = (date now)
-    ^kubectl get namespaces -o json
+    let namespaces = (^kubectl get namespaces -o json
       | from json
       | get items
       | each {|item|
@@ -194,7 +197,14 @@ export def kn [namespace?: string] {
           status: $item.status.phase,
           age: ($now - ($item.metadata.creationTimestamp | into datetime) | format duration day)
         }
-      }
+      })
+    let current_namespace = ($namespaces | where {|item| $item.name == $current})
+    let namespaces = if ($current_namespace | is-empty) {
+      $namespaces
+    } else {
+      $current_namespace | append ($namespaces | where {|item| $item.name != $current})
+    }
+    $namespaces
       | input list --fuzzy --display {|item|
         let details = $"($item.name)  ($item.status)  ($item.age)"
         if $item.name == $current { $"($details)  [current]" } else { $details }
