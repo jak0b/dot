@@ -56,4 +56,8 @@ point "${DOT_DIR}/htop"                 "${CONF_DIR}/htop"
 point "${DOT_DIR}/nvim"                 "${CONF_DIR}/nvim"
 point "${DOT_DIR}/helix"                "${CONF_DIR}/helix"
 
+mkdir -p "${CONF_DIR}/opencode"
+point "${DOT_DIR}/opencode/opencode.json" "${CONF_DIR}/opencode/opencode.json"
+point "${DOT_DIR}/opencode/cli.json"      "${CONF_DIR}/opencode/cli.json"
+
 point "${DOT_DIR}/scripts/theme"        "${LOC_DIR}/theme"
