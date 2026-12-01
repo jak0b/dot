@@ -9,3 +9,10 @@ export alias pass-fetch = ^git clone git@github.com:jak0b/pass.git $env.PASSWORD
 export def "pass fetch" [] {
   pass-fetch
 }
+
+export def "pass find" [] {
+  ls -a $"($env.PASSWORD_STORE_DIR)/**/*.gpg"
+  | get name
+  | str replace -r $"($env.PASSWORD_STORE_DIR)/\(.+\).gpg" '$1'
+  | input list --fuzzy
+}
