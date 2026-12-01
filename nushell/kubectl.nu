@@ -204,12 +204,16 @@ export def kn [namespace?: string] {
     } else {
       $current_namespace | append ($namespaces | where {|item| $item.name != $current})
     }
-    $namespaces
+    let selected_namespace = ($namespaces
       | input list --fuzzy --display {|item|
         let details = $"($item.name)  ($item.status)  ($item.age)"
         if $item.name == $current { $"($details)  [current]" } else { $details }
-      } "Select K8s namespace"
-      | get name
+      } "Select K8s namespace")
+    if ($selected_namespace | is-empty) {
+      null
+    } else {
+      $selected_namespace.name
+    }
   } else { $namespace }
   if not ($selected | is-empty) {
     ^kubectl config set-context --current --namespace $selected | ignore
