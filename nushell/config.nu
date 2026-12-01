@@ -77,6 +77,7 @@ overlay use ($nu.default-config-dir | path join 'nomad.nu')
 overlay use ($nu.default-config-dir | path join 'aws-tools.nu')
 overlay use ($nu.default-config-dir | path join 'helm.nu')
 overlay use ($nu.default-config-dir | path join 'pass.nu')
+overlay use ($nu.default-config-dir | path join 'go.nu')
 
 # disable automatic parsing of .md files when used with `open`
 hide 'from md'
