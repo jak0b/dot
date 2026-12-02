@@ -7,6 +7,7 @@ $env.config.history.max_size = 1000000
 $env.config.history.sync_on_enter = true
 $env.config.history.isolation = false
 $env.config.completions.case_sensitive = false
+$env.config.table.mode = 'single'
 
 alias la = ls -a
 alias ll = ls -l -a
