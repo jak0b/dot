@@ -25,3 +25,8 @@ auto-format = true
 [language-server.terraform-ls]
 command = "terraform-ls"
 args = ["serve"]
+
+[[language]]
+name = "devicetree"
+file-types = ["dts", "dtsi", { glob = "config/*.keymap" }]
+
