@@ -31,12 +31,17 @@ def pubip [
     error make {msg: 'choose either --ipv4 or --ipv6'}
   }
 
-  let type = if $ipv4 {
-    '4'
+  if $ipv4 {
+    http 'https://api4.ipify.org'
+  } else if $ipv6 {
+    http 'https://api6.ipify.org'
   } else {
-    '6'
+    try {
+      http 'https://api6.ipify.org'
+    } catch {
+      http 'https://api4.ipify.org'
+    }
   }
-  http $"https://api($type).ipify.org"
 }
 
 $env.config.keybindings ++= [{
