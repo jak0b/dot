@@ -41,6 +41,8 @@ function _setup-defaults-global() {
 
   defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -int 0
 
+  defaults write NSGlobalDomain AppleWindowTabbingMode -string always
+
   defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 }
 
