@@ -24,12 +24,26 @@ $env.PROMPT_COMMAND = {||
 
   try {
     let branch_result = ^git branch --show-current | complete
-    let git_ref = $branch_result.stdout | str trim
+    let branch = $branch_result.stdout | str trim
+    let git_ref = if $branch != '' {
+      $branch
+    } else {
+      let tag_result = ^git describe --tags --exact-match HEAD | complete
+      if $tag_result.exit_code == 0 {
+        $tag_result.stdout | str trim
+      } else {
+        ''
+      }
+    }
 
-    if $branch_result.exit_code == 0 and $git_ref != '' {
-      let upstream_result = ^git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' | complete
-      let upstream = if $upstream_result.exit_code == 0 {
-        ' -> ' + ($upstream_result.stdout | str trim)
+    if $git_ref != '' {
+      let upstream = if $branch != '' {
+        let upstream_result = ^git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' | complete
+        if $upstream_result.exit_code == 0 {
+          ' -> ' + ($upstream_result.stdout | str trim)
+        } else {
+          ''
+        }
       } else {
         ''
       }
